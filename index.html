@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BBI ROI Calculator – Guest Intelligence</title>
+<style>
+  :root {
+    --bbi-purple: #5b28be;
+    --bbi-purple-light: #7b4dd4;
+    --bbi-purple-dark: #3d1a85;
+    --bbi-purple-bg: #f3effe;
+    --gray-100: #f8f9fa;
+    --gray-200: #e9ecef;
+    --gray-400: #ced4da;
+    --gray-600: #6c757d;
+    --gray-800: #343a40;
+    --green: #1a9e5c;
+    --green-bg: #e8f7f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f4f2fb;
+    color: var(--gray-800);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--bbi-purple);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-mark {
+    width: 40px;
+    height: 40px;
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--bbi-purple);
+    letter-spacing: -1px;
+  }
+  .logo-text {
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .header-badge {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 100px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--bbi-purple);
+    padding: 40px 40px 80px;
+    text-align: center;
+    color: white;
+  }
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    font-size: 17px;
+    opacity: 0.85;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-top: 36px;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+  .hero-stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+  }
+  .hero-stat-label {
+    font-size: 12px;
+    opacity: 0.75;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    max-width: 120px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1080px;
+    margin: -48px auto 60px;
+    padding: 0 24px;
+  }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    padding: 40px;
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--bbi-purple);
+    margin-bottom: 24px;
+  }
+
+  /* INPUTS GRID */
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .input-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-800);
+  }
+  .input-group .hint {
+    font-size: 11px;
+    color: var(--gray-600);
+    margin-top: -4px;
+  }
+
+  .input-wrapper {
+    position: relative;
+  }
+  .input-prefix {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 600;
+    color: var(--gray-600);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  select, input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--gray-200);
+    border-radius: 10px;
+    font-size: 15px;
+    color: var(--gray-800);
+    background: white;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input.has-prefix {
+    padding-left: 28px;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+  select:focus, input[type="number"]:focus {
+    outline: none;
+    border-color: var(--bbi-purple);
+  }
+
+  /* RESULTS */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .result-card {
+    background: var(--bbi-purple-bg);
+    border-radius: 12px;
+    padding: 22px 20px;
+    text-align: center;
+    border: 1.5px solid rgba(91, 40, 190, 0.12);
+  }
+  .result-card.highlight {
+    background: var(--bbi-purple);
+    border-color: var(--bbi-purple);
+  }
+  .result-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--bbi-purple);
+    margin-bottom: 8px;
+  }
+  .result-card.highlight .result-label {
+    color: rgba(255,255,255,0.75);
+  }
+  .result-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--bbi-purple-dark);
+    line-height: 1;
+  }
+  .result-card.highlight .result-value {
+    color: white;
+    font-size: 32px;
+  }
+  .result-sub {
+    font-size: 12px;
+    color: var(--gray-600);
+    margin-top: 4px;
+  }
+  .result-card.highlight .result-sub {
+    color: rgba(255,255,255,0.65);
+  }
+
+  /* BREAKDOWN TABLE */
+  .breakdown {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .breakdown-header {
+    background: var(--gray-100);
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 12px 20px;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--gray-600);
+  }
+  .breakdown-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 14px 20px;
+    gap: 12px;
+    font-size: 14px;
+    border-top: 1px solid var(--gray-200);
+    align-items: center;
+  }
+  .breakdown-row:hover { background: var(--gray-100); }
+  .breakdown-row .scenario {
+    font-weight: 600;
+    color: var(--gray-800);
+  }
+  .breakdown-row .scenario-desc {
+    font-size: 12px;
+    color: var(--gray-600);
+    font-weight: 400;
+  }
+  .breakdown-row .num {
+    font-weight: 700;
+    color: var(--bbi-purple-dark);
+  }
+  .breakdown-row.expected .num {
+    color: var(--bbi-purple);
+    font-size: 15px;
+  }
+  .roi-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--green-bg);
+    color: var(--green);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+
+  /* INSIGHT BAND */
+  .insight-band {
+    background: var(--bbi-purple-bg);
+    border: 1.5px solid rgba(91,40,190,0.15);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .insight-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .insight-text {
+    font-size: 14px;
+    color: var(--bbi-purple-dark);
+    line-height: 1.6;
+  }
+  .insight-text strong { font-weight: 700; }
+
+  /* PROOF POINTS */
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .proof-card {
+    background: var(--gray-100);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .proof-stat {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--bbi-purple);
+    line-height: 1;
+  }
+  .proof-desc {
+    font-size: 13px;
+    color: var(--gray-600);
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+
+  /* FOOTER NOTE */
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray-600);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  .footer-note a {
+    color: var(--bbi-purple);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* CTA */
+  .cta-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .btn-primary {
+    background: var(--bbi-purple);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--bbi-purple-dark); }
+
+  /* DIVIDER */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 8px 0 24px;
+    color: var(--gray-600);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gray-200);
+  }
+
+  @media (max-width: 700px) {
+    .inputs-grid { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+    .proof-grid { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 26px; }
+    .hero-stats { gap: 24px; flex-wrap: wrap; }
+    .breakdown-header, .breakdown-row { grid-template-columns: 2fr 1fr 1fr; }
+    .breakdown-header .col-roi, .breakdown-row .col-roi { display: none; }
+    .card { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">
+    <div class="logo-mark">BB</div>
+    <div class="logo-text">Black Box Intelligence</div>
+  </div>
+  <div class="header-badge">Guest Intelligence ROI</div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>BBI Guest Intelligence ROI Calculator</h1>
+  <p>Based on analysis of <strong>19.7M+ restaurant reviews</strong> across 88,314 units — see exactly what BBI is worth to your brand.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-value">+0.44★</div>
+      <div class="hero-stat-label">Average Star Rating Advantage</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value">+188%</div>
+      <div class="hero-stat-label">More Text Reviews vs. Non-BBI</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value">+109%</div>
+      <div class="hero-stat-label">More Monthly Reviews (Upscale Casual)</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- INPUTS CARD -->
+  <div class="card">
+    <div class="card-title">&#9997;&nbsp; Your Restaurant Profile</div>
+    <div class="inputs-grid">
+
+      <div class="input-group">
+        <label>Restaurant Segment</label>
+        <span class="hint">Select your primary dining segment</span>
+        <select id="segment" onchange="calculate()">
+          <option value="qsr">Quick Service (QSR)</option>
+          <option value="fast_casual">Fast Casual</option>
+          <option value="family">Family Dining</option>
+          <option value="casual" selected>Casual Dining</option>
+          <option value="upscale">Upscale Casual</option>
+          <option value="fine">Fine Dining</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Number of Units</label>
+        <span class="hint">Total restaurant locations in your system</span>
+        <input type="text" id="units" value="50" inputmode="numeric" oninput="fmtInput(this,false);calculate()" onblur="fmtInput(this,false)">
+      </div>
+
+      <div class="input-group">
+        <label>Monthly Sales per Location</label>
+        <span class="hint">Optional — enter to auto-calculate annual AUV</span>
+        <div class="input-wrapper">
+          <span class="input-prefix">$</span>
+          <input type="text" id="auv_monthly" class="has-prefix" placeholder="e.g. 233,333" inputmode="numeric" oninput="fmtInput(this,true);annualizeAUV()">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Average Unit Volume (AUV)</label>
+        <span class="hint">Annual sales per location</span>
+        <div class="input-wrapper">
+          <span class="input-prefix">$</span>
+          <input type="text" id="auv" class="has-prefix" value="2,800,000" inputmode="numeric" oninput="fmtInput(this,true);calculate()" onblur="fmtInput(this,true)">
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Annual BBI Contract Value</label>
+        <span class="hint">Your estimated annual investment in BBI</span>
+        <div class="input-wrapper">
+          <span class="input-prefix">$</span>
+          <input type="text" id="bbi_cost" class="has-prefix" value="75,000" inputmode="numeric" oninput="fmtInput(this,true);calculate()" onblur="fmtInput(this,true)">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RESULTS CARD -->
+  <div class="card">
+    <div class="card-title">&#128200;&nbsp; Your Projected ROI</div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-label">Conservative Estimate</div>
+        <div class="result-value" id="res_low">—</div>
+        <div class="result-sub">Annual Revenue Lift</div>
+      </div>
+      <div class="result-card highlight">
+        <div class="result-label">&#9733; Expected Value</div>
+        <div class="result-value" id="res_mid">—</div>
+        <div class="result-sub">Annual Revenue Lift</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Optimistic Estimate</div>
+        <div class="result-value" id="res_high">—</div>
+        <div class="result-sub">Annual Revenue Lift</div>
+      </div>
+    </div>
+
+    <div class="section-divider">Scenario Breakdown</div>
+
+    <div class="breakdown">
+      <div class="breakdown-header">
+        <div>Scenario</div>
+        <div>Revenue / Unit</div>
+        <div>Total Portfolio</div>
+        <div class="col-roi">ROI Multiple</div>
+      </div>
+      <div class="breakdown-row">
+        <div>
+          <div class="scenario">Conservative</div>
+          <div class="scenario-desc">~25th percentile BBI client performance</div>
+        </div>
+        <div class="num" id="brk_unit_low">—</div>
+        <div class="num" id="brk_total_low">—</div>
+        <div class="col-roi"><span class="roi-badge" id="brk_roi_low">—</span></div>
+      </div>
+      <div class="breakdown-row expected">
+        <div>
+          <div class="scenario">Expected &#9733;</div>
+          <div class="scenario-desc">Based on BBI's proven +0.44★ advantage</div>
+        </div>
+        <div class="num" id="brk_unit_mid">—</div>
+        <div class="num" id="brk_total_mid">—</div>
+        <div class="col-roi"><span class="roi-badge" id="brk_roi_mid">—</span></div>
+      </div>
+      <div class="breakdown-row">
+        <div>
+          <div class="scenario">Optimistic</div>
+          <div class="scenario-desc">Top-quartile BBI client performance</div>
+        </div>
+        <div class="num" id="brk_unit_high">—</div>
+        <div class="num" id="brk_total_high">—</div>
+        <div class="col-roi"><span class="roi-badge" id="brk_roi_high">—</span></div>
+      </div>
+    </div>
+
+    <div class="insight-band" id="insight_band">
+      <div class="insight-icon">💡</div>
+      <div class="insight-text" id="insight_text">Enter your details above to see personalized insight.</div>
+    </div>
+
+    <div class="section-divider" style="margin-top:28px;">Payback & Efficiency</div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-label">Payback Period</div>
+        <div class="result-value" id="payback">—</div>
+        <div class="result-sub">Months to recover BBI cost</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Revenue per $1 Invested</div>
+        <div class="result-value" id="rev_per_dollar">—</div>
+        <div class="result-sub">Expected return per dollar spent</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">ASR Lift Expected</div>
+        <div class="result-value">+0.44★</div>
+        <div class="result-sub">Proven BBI advantage vs. market</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROOF CARD -->
+  <div class="card">
+    <div class="card-title">&#128202;&nbsp; The Data Behind the Numbers</div>
+    <p style="font-size:14px;color:var(--gray-600);margin-bottom:20px;line-height:1.6;">
+      These projections are grounded in BBI's analysis of <strong>19,746,295 reviews</strong> across <strong>88,314 restaurant units</strong> — overlaid with billions of dollars in actual restaurant financial performance data.
+    </p>
+    <div class="proof-grid">
+      <div class="proof-card">
+        <div class="proof-stat">+0.44★</div>
+        <div class="proof-desc">BBI clients average 0.44 stars higher than non-clients across all segments — a structural, not temporary, advantage.</div>
+      </div>
+      <div class="proof-card">
+        <div class="proof-stat">$38K+</div>
+        <div class="proof-desc">Casual Dining BBI clients capture ~$38,312 more in annual revenue per unit than non-BBI competitors.</div>
+      </div>
+      <div class="proof-card">
+        <div class="proof-stat">+188%</div>
+        <div class="proof-desc">BBI clients generate 188% more text-based reviews — giving operators a precise operational playbook.</div>
+      </div>
+      <div class="proof-card">
+        <div class="proof-stat">$3.8M</div>
+        <div class="proof-desc">A 100-unit Casual Dining brand can unlock up to $3.8M in additional top-line revenue annually.</div>
+      </div>
+      <div class="proof-card">
+        <div class="proof-stat">+109%</div>
+        <div class="proof-desc">Upscale Casual BBI clients nearly double the monthly review velocity of non-clients — a compounding local SEO advantage.</div>
+      </div>
+      <div class="proof-card">
+        <div class="proof-stat">+11.9%</div>
+        <div class="proof-desc">Fast Casual BBI clients hold a +0.45 star advantage — directly converting undecided guests in head-to-head competitive moments.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <p class="footer-note">
+    Revenue projections are based on BBI's proprietary correlation analysis between Average Star Rating and unit-level financial performance.<br>
+    Individual results vary by brand, market conditions, and operational execution.<br>
+    <a href="https://blackboxintelligence.com/reputation-management-benchmarks/bbi-roi/" target="_blank">View full methodology and data →</a>
+  </p>
+
+  <div class="cta-row">
+    <button class="btn-primary" onclick="window.open('https://blackboxintelligence.com/get-a-demo/','_blank')">Get a Demo</button>
+  </div>
+
+</div>
+
+<script>
+  // Format a text input with commas as the user types
+  function fmtInput(el, preserveCaret) {
+    const pos = el.selectionStart;
+    const raw = el.value.replace(/[^0-9]/g, '');
+    const formatted = raw ? parseInt(raw, 10).toLocaleString('en-US') : '';
+    if (el.value !== formatted) {
+      const diff = formatted.length - el.value.length;
+      el.value = formatted;
+      if (preserveCaret && document.activeElement === el) {
+        const newPos = Math.max(0, pos + diff);
+        el.setSelectionRange(newPos, newPos);
+      }
+    }
+  }
+
+  // Parse a comma-formatted string to a number
+  function parseNum(id) {
+    return parseFloat((document.getElementById(id).value || '0').replace(/,/g, '')) || 0;
+  }
+
+  // When monthly AUV is entered, populate annual AUV field and recalculate
+  function annualizeAUV() {
+    const monthly = parseNum('auv_monthly');
+    if (monthly > 0) {
+      const annual = monthly * 12;
+      document.getElementById('auv').value = annual.toLocaleString('en-US');
+    } else {
+      document.getElementById('auv').value = '';
+    }
+    calculate();
+  }
+
+  // Segment configuration
+  // revenueCoeff: expected % of AUV gained from BBI's +0.44 star advantage
+  // Calibrated against: Casual Dining $38,312 on ~$2.8M AUV = ~1.37%
+  const SEGMENTS = {
+    qsr:        { name: 'QSR',           coeff: 0.0065, defaultAUV: 1200000 },
+    fast_casual:{ name: 'Fast Casual',   coeff: 0.0095, defaultAUV: 1600000 },
+    family:     { name: 'Family Dining', coeff: 0.0115, defaultAUV: 2000000 },
+    casual:     { name: 'Casual Dining', coeff: 0.0137, defaultAUV: 2800000 },
+    upscale:    { name: 'Upscale Casual',coeff: 0.0180, defaultAUV: 4000000 },
+    fine:       { name: 'Fine Dining',   coeff: 0.0220, defaultAUV: 3500000 },
+  };
+
+  // Scenario multipliers vs expected
+  const LOW_MULT = 0.40;
+  const HIGH_MULT = 1.85;
+
+  let lastSegment = 'casual';
+
+  function fmt(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+    if (n >= 1000)    return '$' + Math.round(n / 1000) + 'K';
+    return '$' + Math.round(n).toLocaleString();
+  }
+
+  function fmtFull(n) {
+    return '$' + Math.round(n).toLocaleString();
+  }
+
+  function calculate() {
+    const seg = document.getElementById('segment').value;
+    const units = parseNum('units') || 1;
+    const auv = parseNum('auv');
+    const bbiCost = parseNum('bbi_cost');
+
+    // Auto-populate AUV when segment changes
+    if (seg !== lastSegment) {
+      document.getElementById('auv_monthly').value = '';
+      document.getElementById('auv').value = SEGMENTS[seg].defaultAUV.toLocaleString('en-US');
+      lastSegment = seg;
+      return calculate();
+    }
+
+    const cfg = SEGMENTS[seg];
+    const expectedPerUnit = auv * cfg.coeff;
+    const lowPerUnit = expectedPerUnit * LOW_MULT;
+    const highPerUnit = expectedPerUnit * HIGH_MULT;
+
+    const expectedTotal = expectedPerUnit * units;
+    const lowTotal = lowPerUnit * units;
+    const highTotal = highPerUnit * units;
+
+    const paybackMonths = bbiCost > 0 ? (bbiCost / (expectedTotal / 12)).toFixed(1) : '—';
+    const revPerDollar = bbiCost > 0 ? (expectedTotal / bbiCost).toFixed(1) + 'x' : '—';
+
+    const roiLow = bbiCost > 0 ? (lowTotal / bbiCost).toFixed(1) + 'x' : '—';
+    const roiMid = bbiCost > 0 ? (expectedTotal / bbiCost).toFixed(1) + 'x' : '—';
+    const roiHigh = bbiCost > 0 ? (highTotal / bbiCost).toFixed(1) + 'x' : '—';
+
+    // Update results
+    document.getElementById('res_low').textContent = fmt(lowTotal);
+    document.getElementById('res_mid').textContent = fmt(expectedTotal);
+    document.getElementById('res_high').textContent = fmt(highTotal);
+
+    document.getElementById('brk_unit_low').textContent = fmt(lowPerUnit);
+    document.getElementById('brk_unit_mid').textContent = fmt(expectedPerUnit);
+    document.getElementById('brk_unit_high').textContent = fmt(highPerUnit);
+
+    document.getElementById('brk_total_low').textContent = fmt(lowTotal);
+    document.getElementById('brk_total_mid').textContent = fmt(expectedTotal);
+    document.getElementById('brk_total_high').textContent = fmt(highTotal);
+
+    document.getElementById('brk_roi_low').textContent = roiLow;
+    document.getElementById('brk_roi_mid').textContent = roiMid;
+    document.getElementById('brk_roi_high').textContent = roiHigh;
+
+    document.getElementById('payback').textContent = paybackMonths !== '—' ? paybackMonths + ' mo' : '—';
+    document.getElementById('rev_per_dollar').textContent = revPerDollar;
+
+    // Dynamic insight
+    const segName = cfg.name;
+    let insight = `For a <strong>${units}-unit ${segName}</strong> brand, BBI's proven +0.44★ advantage translates to an estimated <strong>${fmt(expectedTotal)}/year</strong> in additional top-line revenue — `;
+    if (bbiCost > 0) {
+      const roi = (expectedTotal / bbiCost).toFixed(1);
+      insight += `a <strong>${roi}x return</strong> on your BBI investment, with a payback period of just <strong>${paybackMonths} months</strong>.`;
+    } else {
+      insight += `before accounting for BBI's contract cost.`;
+    }
+    document.getElementById('insight_text').innerHTML = insight;
+  }
+
+  // Init
+  calculate();
+</script>
+
+</body>
+</html>
